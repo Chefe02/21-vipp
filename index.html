@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arena X1: Hudson x Samuel</title>
+<meta name="theme-color" content="#08150f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;background:radial-gradient(circle at top,#10331f,#08100c 60%) #08100c;color:#fff;min-height:100dvh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));max-width:480px;margin:auto;--h:#14e36b;--s:#f5b814}
+h1,h2,h3,.n,.av{font-family:Teko,Impact,sans-serif;line-height:1.1;text-transform:uppercase}
+header{text-align:center}
+.tag{display:inline-block;color:var(--h);border:1px solid #176b3c;border-radius:6px;padding:4px 10px;font-weight:700;font-size:.8rem;letter-spacing:2px}
+small{color:#9aa5a0}
+h1{font-size:2.6rem;margin:6px 0}
+h1 b{color:var(--s)}
+button{font:700 1rem system-ui,sans-serif;border-radius:10px;padding:12px 20px;border:1px solid #5a2a26;background:#1c1210;color:#f87171}
+.card{background:#0e1a14;border:1px solid #163d27;border-radius:22px;padding:18px;margin-top:18px}
+.times{display:grid;grid-template-columns:1fr 90px 1fr;text-align:center;align-items:center;gap:6px}
+.av{width:76px;height:76px;margin:auto;border-radius:18px;border:2px solid;display:grid;place-items:center;font-size:3rem}
+.h{color:var(--h)}.s{color:var(--s)}
+h2{font-size:2rem;color:#fff}
+.box{background:#08110d;border-radius:14px;padding:10px 4px;font-size:.75rem;color:#9aa5a0;margin:6px 0}
+.n{display:block;font-size:3.2rem}
+.bar{display:flex;justify-content:space-between;font-weight:700;font-size:.8rem;margin:16px 0 8px}
+.trilho{height:12px;border-radius:9px;background:var(--s);overflow:hidden}
+#fill{height:100%;background:var(--h);width:50%}
+h3{font-size:1.8rem;margin-bottom:8px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-weight:700}
+input{display:block;width:100%;margin-top:6px;font-size:2rem;text-align:center;background:#08110d;color:#fff;border:1px solid #234c35;border-radius:10px;padding:8px}
+.ok{grid-column:1/-1;background:var(--h);color:#04120a;border:0}
+li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1d2f25}
+ul{list-style:none;padding:0}
+li button{padding:6px 12px}
+</style>
+</head>
+<body>
+<header>
+<span class="tag">ARENA X1 • AO VIVO</span> <small id="qtd"></small>
+<h1>Hudson <b>vs</b> Samuel</h1>
+<button id="zerar">Zerar placar</button>
+</header>
+<section class="card">
+<div class="times">
+<div class="h"><div class="av">H</div><h2>Hudson</h2><div class="box">TOTAL GOLS<span class="n h" id="g0"></span></div><b id="v0"></b></div>
+<div><div class="box">EMPATES<span class="n" id="emp" style="color:#fff"></span></div><div class="box" id="status"></div></div>
+<div class="s"><div class="av">S</div><h2>Samuel</h2><div class="box">TOTAL GOLS<span class="n s" id="g1"></span></div><b id="v1"></b></div>
+</div>
+<div class="bar"><span class="h" id="d0"></span><span class="s" id="d1"></span></div>
+<div class="trilho"><div id="fill"></div></div>
+</section>
+<section class="card">
+<h3>⚽ Registrar nova partida</h3>
+<form class="form" id="f">
+<label class="h">Hudson<input id="a" type="number" min="0" inputmode="numeric" required></label>
+<label class="s">Samuel<input id="b" type="number" min="0" inputmode="numeric" required></label>
+<button class="ok">Salvar partida</button>
+</form>
+</section>
+<section class="card"><h3>Histórico</h3><ul id="lista"></ul></section>
+<script>
+const $=id=>document.getElementById(id);
+let j=[];
+try{const v=JSON.parse(localStorage.getItem('arena-x1-jogos'));if(Array.isArray(v))j=v}catch(e){}
+function salva(){try{localStorage.setItem('arena-x1-jogos',JSON.stringify(j))}catch(e){}mostra()}
+function mostra(){
+const g=[0,0],v=[0,0];let e=0;
+j.forEach(([a,b])=>{g[0]+=a;g[1]+=b;a>b?v[0]++:b>a?v[1]++:e++});
+[0,1].forEach(i=>{$('g'+i).textContent=g[i];$('v'+i).textContent='🏆 '+v[i]+(v[i]==1?' Vitória':' Vitórias')});
+$('emp').textContent=e;
+$('qtd').textContent=j.length+(j.length==1?' Partida':' Partidas');
+$('status').textContent=v[0]==v[1]?'CONFRONTO EMPATADO':(v[0]>v[1]?'HUDSON':'SAMUEL')+' NA FRENTE';
+const p=v[0]+v[1]?Math.round(v[0]*100/(v[0]+v[1])):50;
+$('d0').textContent='DOMÍNIO HUDSON '+p+'%';$('d1').textContent=(100-p)+'% DOMÍNIO SAMUEL';$('fill').style.width=p+'%';
+$('lista').innerHTML=j.length?j.map(([a,b],i)=>`<li>Jogo ${i+1}: Hudson ${+a} x ${+b} Samuel <button data-i="${i}" aria-label="Apagar jogo ${i+1}">✕</button></li>`).reverse().join(''):'<li>Nenhuma partida ainda. Registre a primeira acima.</li>';
+}
+$('f').onsubmit=e=>{e.preventDefault();j.push([+$('a').value,+$('b').value]);e.target.reset();salva()};
+let armado;
+$('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.textContent=='Apagar?'){j.splice(+b.dataset.i,1);salva()}else b.textContent='Apagar?'};
+function solta(){clearTimeout(armado);armado=0;$('zerar').textContent='Zerar placar'}
+$('zerar').onclick=()=>{if(armado){j=[];salva();solta()}else{$('zerar').textContent='Toque de novo para zerar';armado=setTimeout(solta,3000)}};
+mostra();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
